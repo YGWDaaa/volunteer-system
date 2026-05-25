@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Certificate - <%= cert.certificate_no %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+    body { background: #f0f2f5; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; }
+    .cert-wrapper { max-width: 800px; margin: 40px auto; }
+    .cert-border {
+      border: 12px double #c9a84c;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+    .cert-inner {
+      border: 2px solid #c9a84c;
+      padding: 48px 56px;
+      position: relative;
+      min-height: 500px;
+    }
+    .cert-title {
+      text-align: center;
+      font-size: 32px;
+      font-weight: bold;
+      color: #b8860b;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+    }
+    .cert-subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: #8b7355;
+      letter-spacing: 3px;
+      border-bottom: 2px solid #c9a84c;
+      padding-bottom: 16px;
+      margin-bottom: 32px;
+    }
+    .cert-body { text-align: center; line-height: 2.4; font-size: 16px; }
+    .cert-body .highlight { font-size: 20px; font-weight: bold; color: #b8860b; }
+    .cert-body .name { font-size: 26px; font-weight: bold; color: #8b0000; letter-spacing: 2px; }
+    .cert-footer { margin-top: 40px; display: flex; justify-content: space-between; }
+    .cert-footer-item { text-align: center; font-size: 14px; }
+    .cert-footer-item .line { width: 180px; border-top: 1px solid #333; margin: 0 auto 4px; padding-top: 4px; }
+    .cert-seal {
+      position: absolute;
+      right: 64px;
+      bottom: 100px;
+      width: 100px;
+      height: 100px;
+      border: 3px solid #cc0000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cc0000;
+      font-size: 14px;
+      font-weight: bold;
+      transform: rotate(-15deg);
+      opacity: 0.85;
+      background: rgba(255,255,255,0.5);
+      line-height: 1.3;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .cert-no { text-align: center; font-size: 12px; color: #999; margin-top: 24px; }
+    @media (max-width: 576px) {
+      .cert-inner { padding: 24px 16px; }
+      .cert-title { font-size: 22px; }
+      .cert-body .name { font-size: 20px; }
+      .cert-footer { flex-direction: column; gap: 16px; }
+      .cert-seal { width: 70px; height: 70px; font-size: 11px; right: 20px; bottom: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cert-wrapper">
+    <div class="no-print text-center mb-3">
+      <a href="javascript:window.print()" class="btn btn-primary"><i class="bi bi-printer"></i> 打印证书</a>
+      <a href="/certificates" class="btn btn-outline-secondary">返回列表</a>
+    </div>
+    <div class="cert-border">
+      <div class="cert-inner">
+        <div class="cert-seal">Volunteer<br>System Seal</div>
+        <div class="cert-title">Volunteer Certificate</div>
+        <div class="cert-subtitle">VOLUNTEER SERVICE CERTIFICATE</div>
+
+        <div class="cert-body">
+          <p>兹证明 <span class="name"><%= cert.user_name %></span></p>
+          <p>（学号：<span class="highlight"><%= cert.student_id || '—' %></span> 班级：<span class="highlight"><%= cert.class || '—' %></span>）</p>
+          <p>于 <span class="highlight"><%= new Date(cert.start_time).toLocaleDateString('zh-CN') %></span>
+             至 <span class="highlight"><%= new Date(cert.end_time).toLocaleDateString('zh-CN') %></span></p>
+          <p>参加了 <span class="highlight"><%= cert.activity_title %></span></p>
+          <p>（类型：<span class="highlight"><%= cert.type === 'volunteer' ? '志愿服务' : cert.type === 'practice' ? '社会实践' : '社会活动' %></span>
+            地点：<span class="highlight"><%= cert.location || '—' %></span>）</p>
+          <p>累计服务时长 <span class="highlight"><%= cert.service_hours %></span> 小时，</p>
+          <p>表现优秀，特此证明。</p>
+        </div>
+
+        <div class="cert-footer">
+          <div class="cert-footer-item">
+            <div class="line">指导教师签字</div>
+          </div>
+          <div class="cert-footer-item">
+            <div class="line"><%= new Date(cert.issued_at).toLocaleDateString('zh-CN') %></div>
+            <div>签发日期</div>
+          </div>
+          <div class="cert-footer-item">
+            <div class="line">Volunteer System</div>
+            <div>（盖章）</div>
+          </div>
+        </div>
+
+        <div class="cert-no">证书编号：<%= cert.certificate_no %></div>
+      </div>
+    </div>
+  </div>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</body>
+</html>

@@ -1,0 +1,102 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-calendar-event"></i> 志愿活动列表</h4>
+    <div>
+      <a href="/activities/create" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> 发布活动</a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <form class="row g-2" method="GET">
+        <div class="col-md-5">
+          <input type="text" name="search" class="form-control form-control-sm" placeholder="搜索活动名称..." value="<%= search %>">
+        </div>
+        <div class="col-md-2">
+          <select name="type" class="form-select form-select-sm">
+            <option value="">全部类型</option>
+            <option value="volunteer" <%= type === 'volunteer' ? 'selected' : '' %>>志愿服务</option>
+            <option value="practice" <%= type === 'practice' ? 'selected' : '' %>>社会实践</option>
+            <option value="social" <%= type === 'social' ? 'selected' : '' %>>社会活动</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="status" class="form-select form-select-sm">
+            <option value="">全部状态</option>
+            <option value="open" <%= status === 'open' ? 'selected' : '' %>>报名中</option>
+            <option value="closed" <%= status === 'closed' ? 'selected' : '' %>>已截止</option>
+            <option value="completed" <%= status === 'completed' ? 'selected' : '' %>>已完成</option>
+          </select>
+        </div>
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100">搜索</button>
+        </div>
+        <div class="col-md-2">
+          <a href="/activities" class="btn btn-outline-secondary btn-sm w-100">重置</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row">
+    <% if (activities.length === 0) { %>
+    <div class="col-12">
+      <div class="alert alert-info">暂无活动数据</div>
+    </div>
+    <% } %>
+    <% activities.forEach(function(a) { %>
+    <div class="col-md-6 col-lg-4 mb-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <h6 class="card-title mb-1">
+              <a href="/activities/<%= a.id %>" class="text-decoration-none"><%= a.title %></a>
+            </h6>
+            <span class="badge <%= a.status === 'open' ? 'bg-success' : a.status === 'completed' ? 'bg-secondary' : a.status === 'draft' ? 'bg-warning' : 'bg-danger' %>">
+              <%= a.status === 'open' ? '报名中' : a.status === 'completed' ? '已完成' : a.status === 'draft' ? '草稿' : a.status === 'closed' ? '已截止' : a.status === 'cancelled' ? '已取消' : a.status %>
+            </span>
+          </div>
+          <p class="card-text text-muted small mt-2">
+            <i class="bi bi-tag"></i> <%= a.type === 'volunteer' ? '志愿服务' : a.type === 'practice' ? '社会实践' : '社会活动' %>
+            <span class="ms-2"><i class="bi bi-geo-alt"></i> <%= a.location || '未指定' %></span>
+          </p>
+          <p class="card-text small">
+            <i class="bi bi-calendar3"></i> <%= new Date(a.start_time).toLocaleString('zh-CN') %> ~ <%= new Date(a.end_time).toLocaleString('zh-CN') %>
+          </p>
+          <div class="d-flex justify-content-between">
+            <small class="text-muted"><i class="bi bi-people"></i> <%= a.current_participants %><% if (a.max_participants > 0) { %>/<%= a.max_participants %><% } %></small>
+            <small class="text-muted"><i class="bi bi-person"></i> <%= a.organizer_name %></small>
+          </div>
+          <% if (a.hours_per_session > 0) { %>
+          <div class="mt-1"><small class="text-success"><i class="bi bi-clock"></i> 可获 <%= a.hours_per_session %> 学时</small></div>
+          <% } %>
+        </div>
+        <div class="card-footer bg-transparent border-top-0">
+          <a href="/activities/<%= a.id %>" class="btn btn-outline-primary btn-sm w-100">查看详情</a>
+        </div>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+
+  <% if (totalPages > 1) { %>
+  <nav>
+    <ul class="pagination justify-content-center">
+      <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= currentPage - 1 %><%= type ? '&type=' + type : '' %><%= status ? '&status=' + status : '' %><%= search ? '&search=' + search : '' %>">上一页</a>
+      </li>
+      <% for (let i = 1; i <= totalPages; i++) { %>
+      <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+        <a class="page-link" href="?page=<%= i %><%= type ? '&type=' + type : '' %><%= status ? '&status=' + status : '' %><%= search ? '&search=' + search : '' %>"><%= i %></a>
+      </li>
+      <% } %>
+      <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= currentPage + 1 %><%= type ? '&type=' + type : '' %><%= status ? '&status=' + status : '' %><%= search ? '&search=' + search : '' %>">下一页</a>
+      </li>
+    </ul>
+  </nav>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

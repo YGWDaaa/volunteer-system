@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header"><h5 class="mb-0"><i class="bi bi-plus-circle"></i> 发布新活动</h5></div>
+        <div class="card-body">
+          <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">活动名称 <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control" value="<%= activity ? activity.title : '' %>" required>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <label class="form-label">活动类型</label>
+                <select name="type" class="form-select">
+                  <option value="volunteer" <%= activity && activity.type === 'volunteer' ? 'selected' : '' %>>志愿服务</option>
+                  <option value="practice" <%= activity && activity.type === 'practice' ? 'selected' : '' %>>社会实践</option>
+                  <option value="social" <%= activity && activity.type === 'social' ? 'selected' : '' %>>社会活动</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">最大参与人数</label>
+                <input type="number" name="max_participants" class="form-control" value="<%= activity ? activity.max_participants : 0 %>" min="0">
+                <small class="text-muted">0 表示不限制</small>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">认定学时/次</label>
+                <input type="number" name="hours_per_session" class="form-control" step="0.5" value="<%= activity ? activity.hours_per_session : 0 %>" min="0">
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">开始时间 <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="start_time" class="form-control" value="<%= activity ? activity.start_time.substring(0,16) : '' %>" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">结束时间 <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="end_time" class="form-control" value="<%= activity ? activity.end_time.substring(0,16) : '' %>" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">活动地点</label>
+              <input type="text" name="location" class="form-control" value="<%= activity ? activity.location : '' %>" placeholder="如：校内、社区等">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">活动描述</label>
+              <textarea name="description" class="form-control" rows="5" placeholder="请详细描述活动内容、要求等"><%= activity ? activity.description : '' %></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> 发布活动</button>
+              <a href="/activities" class="btn btn-outline-secondary">取消</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

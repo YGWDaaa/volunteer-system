@@ -1,0 +1,94 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-bar-chart"></i> 统计分析</h4>
+  <div class="row mb-4">
+    <div class="col-md-4 mb-2">
+      <div class="card shadow-sm bg-primary text-white text-center">
+        <div class="card-body"><h3><%= totalStudents.count %></h3><small>学生总数</small></div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-2">
+      <div class="card shadow-sm bg-success text-white text-center">
+        <div class="card-body"><h3><%= totalActivities.count %></h3><small>活动总数</small></div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-2">
+      <div class="card shadow-sm bg-warning text-dark text-center">
+        <div class="card-body"><h3><%= totalApprovedHours.total %></h3><small>总认证时长(h)</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-header"><h6 class="mb-0">热门活动排行</h6></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>活动名称</th><th>报名人数</th><th>上限</th><th>满员率</th></tr></thead>
+              <tbody>
+                <% if (topActivities.length === 0) { %>
+                <tr><td colspan="4" class="text-center text-muted">暂无数据</td></tr>
+                <% } %>
+                <% topActivities.forEach(function(a) { %>
+                <tr>
+                  <td><%= a.title %></td>
+                  <td><%= a.reg_count %></td>
+                  <td><%= a.max_participants > 0 ? a.max_participants : '不限' %></td>
+                  <td><%= a.max_participants > 0 ? (a.reg_count / a.max_participants * 100).toFixed(0) + '%' : '-' %></td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-header"><h6 class="mb-0">活动类型分布</h6></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>类型</th><th>活动数</th><th>总学时</th></tr></thead>
+              <tbody>
+                <% if (typeDistribution.length === 0) { %>
+                <tr><td colspan="3" class="text-center text-muted">暂无数据</td></tr>
+                <% } %>
+                <% typeDistribution.forEach(function(t) { %>
+                <tr>
+                  <td><%= t.type === 'volunteer' ? '志愿服务' : t.type === 'practice' ? '社会实践' : '社会活动' %></td>
+                  <td><%= t.count %></td>
+                  <td><%= t.total_hours %></td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header"><h6 class="mb-0">月度活动趋势</h6></div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>月份</th><th>活动数</th></tr></thead>
+          <tbody>
+            <% if (monthlyTrend.length === 0) { %>
+            <tr><td colspan="2" class="text-center text-muted">暂无数据</td></tr>
+            <% } %>
+            <% monthlyTrend.forEach(function(m) { %>
+            <tr><td><%= m.month %></td><td><%= m.count %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-clock-history"></i> 我的服务时长</h4>
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <div class="card shadow-sm bg-success text-white text-center">
+        <div class="card-body"><h3><%= stats.total_approved %></h3><small>已认证时长（小时）</small></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm bg-warning text-dark text-center">
+        <div class="card-body"><h3><%= stats.total_pending %></h3><small>待审核时长（小时）</small></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm bg-info text-white text-center">
+        <div class="card-body"><h3><%= stats.approved_count %></h3><small>已认证次数</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-header"><h6 class="mb-0">时长记录</h6></div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>活动</th><th>类型</th><th>申请时长</th><th>状态</th><th>审核时间</th><th>审核意见</th></tr>
+          </thead>
+          <tbody>
+            <% if (hoursList.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted">暂无时长记录</td></tr>
+            <% } %>
+            <% hoursList.forEach(function(h) { %>
+            <tr>
+              <td><a href="/activities/<%= h.activity_id %>"><%= h.activity_title %></a></td>
+              <td><%= h.type === 'volunteer' ? '志愿服务' : h.type === 'practice' ? '社会实践' : '社会活动' %></td>
+              <td><%= h.hours %> 小时</td>
+              <td>
+                <span class="badge <%= h.status === 'approved' ? 'bg-success' : h.status === 'pending' ? 'bg-warning text-dark' : 'bg-danger' %>">
+                  <%= h.status === 'approved' ? '已认证' : h.status === 'pending' ? '待审核' : '已拒绝' %>
+                </span>
+              </td>
+              <td><%= h.reviewed_at ? new Date(h.reviewed_at).toLocaleString('zh-CN') : '-' %></td>
+              <td><%= h.review_comment || '-' %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

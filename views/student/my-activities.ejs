@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-journal-check"></i> 我的活动</h4>
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>活动名称</th><th>类型</th><th>活动时间</th><th>报名状态</th><th>活动状态</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% if (registrations.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted">尚未报名任何活动</td></tr>
+            <% } %>
+            <% registrations.forEach(function(r) { %>
+            <tr>
+              <td><a href="/activities/<%= r.activity_id %>"><%= r.title %></a></td>
+              <td><%= r.type === 'volunteer' ? '志愿服务' : r.type === 'practice' ? '社会实践' : '社会活动' %></td>
+              <td><%= new Date(r.start_time).toLocaleDateString('zh-CN') %></td>
+              <td>
+                <span class="badge <%= r.status === 'approved' ? 'bg-success' : r.status === 'pending' ? 'bg-warning text-dark' : 'bg-secondary' %>">
+                  <%= r.status === 'approved' ? '已通过' : r.status === 'pending' ? '待审核' : r.status === 'cancelled' ? '已取消' : r.status %>
+                </span>
+              </td>
+              <td>
+                <span class="badge <%= r.activity_status === 'open' ? 'bg-success' : r.activity_status === 'completed' ? 'bg-secondary' : 'bg-danger' %>">
+                  <%= r.activity_status === 'open' ? '报名中' : r.activity_status === 'completed' ? '已完成' : r.activity_status === 'closed' ? '已截止' : r.activity_status %>
+                </span>
+              </td>
+              <td><a href="/activities/<%= r.activity_id %>" class="btn btn-sm btn-outline-primary">查看</a></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,95 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-check2-all"></i> 审核服务时长</h4>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'pending' ? 'active' : '' %>" href="/hours/review?status=pending">待审核</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'approved' ? 'active' : '' %>" href="/hours/review?status=approved">已通过</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'rejected' ? 'active' : '' %>" href="/hours/review?status=rejected">已拒绝</a>
+    </li>
+  </ul>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>学生</th><th>学号</th><th>活动</th><th>申请时长</th><th>申请时间</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% if (hoursList.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted">暂无记录</td></tr>
+            <% } %>
+            <% hoursList.forEach(function(h) { %>
+            <tr>
+              <td><%= h.user_name %></td>
+              <td><%= h.student_id || '-' %></td>
+              <td><a href="/activities/<%= h.activity_id %>"><%= h.activity_title %></a></td>
+              <td><strong><%= h.hours %></strong> 小时</td>
+              <td><%= new Date(h.created_at).toLocaleString('zh-CN') %></td>
+              <td>
+                <% if (currentStatus === 'pending') { %>
+                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#reviewModal<%= h.id %>">
+                  <i class="bi bi-check-lg"></i> 审核
+                </button>
+                <div class="modal fade" id="reviewModal<%= h.id %>" tabindex="-1">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <form method="POST" action="/hours/<%= h.id %>/review">
+                        <div class="modal-header">
+                          <h5 class="modal-title">审核时长申请</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                          <p><strong><%= h.user_name %></strong> 申请活动 "<%= h.activity_title %>" 的时长为 <strong><%= h.hours %></strong> 小时</p>
+                          <div class="mb-3">
+                            <label class="form-label">审核结果</label>
+                            <div class="d-flex gap-3">
+                              <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" value="approved" id="approve<%= h.id %>" checked>
+                                <label class="form-check-label text-success" for="approve<%= h.id %>">通过</label>
+                              </div>
+                              <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" value="rejected" id="reject<%= h.id %>">
+                                <label class="form-check-label text-danger" for="reject<%= h.id %>">拒绝</label>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">修改时长（可选）</label>
+                            <input type="number" name="hours" class="form-control" step="0.5" value="<%= h.hours %>" min="0">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">审核意见</label>
+                            <textarea name="review_comment" class="form-control" rows="2" placeholder="可选填写审核意见"></textarea>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                          <button type="submit" class="btn btn-primary">提交审核</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                <% } else { %>
+                <span class="badge <%= h.status === 'approved' ? 'bg-success' : 'bg-danger' %>">
+                  <%= h.status === 'approved' ? '已通过' : '已拒绝' %>
+                </span>
+                <% if (h.review_comment) { %><small class="d-block text-muted"><%= h.review_comment %></small><% } %>
+                <% } %>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

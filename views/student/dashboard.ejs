@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <i class="bi bi-person-circle" style="font-size: 3rem;"></i>
+          <h5 class="mt-2"><%= currentUser.name %></h5>
+          <p class="text-muted mb-1">学号：<%= currentUser.student_id || '-' %></p>
+          <p class="text-muted">班级：<%= currentUser.class || '-' %></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8 mb-3">
+      <div class="row">
+        <div class="col-md-4 mb-2">
+          <div class="card shadow-sm bg-primary text-white text-center">
+            <div class="card-body">
+              <h3><%= stats.total_approved || 0 %></h3>
+              <small>已认证时长（小时）</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-2">
+          <div class="card shadow-sm bg-success text-white text-center">
+            <div class="card-body">
+              <h3><%= stats.completed_count || 0 %></h3>
+              <small>已完成活动</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-2">
+          <div class="card shadow-sm bg-info text-white text-center">
+            <div class="card-body">
+              <h3><%= stats.pending_count || 0 %></h3>
+              <small>待审核时长</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between">
+      <h6 class="mb-0"><i class="bi bi-clock-history"></i> 我的活动记录</h6>
+      <a href="/activities" class="btn btn-primary btn-sm">浏览更多活动</a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>活动名称</th><th>类型</th><th>时间</th><th>签到</th><th>时长状态</th></tr>
+          </thead>
+          <tbody>
+            <% if (activities.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted">暂无活动记录，快去报名吧！</td></tr>
+            <% } %>
+            <% activities.forEach(function(a) { %>
+            <tr>
+              <td><a href="/activities/<%= a.id %>"><%= a.title %></a></td>
+              <td><%= a.type === 'volunteer' ? '志愿服务' : a.type === 'practice' ? '社会实践' : '社会活动' %></td>
+              <td><%= new Date(a.start_time).toLocaleDateString('zh-CN') %></td>
+              <td>
+                <% if (!a.checkin_status) { %><span class="badge bg-secondary">未签到</span>
+                <% } else if (a.checkin_status === 'normal') { %><span class="badge bg-success">正常</span>
+                <% } else if (a.checkin_status === 'late') { %><span class="badge bg-warning text-dark">迟到</span>
+                <% } else { %><span class="badge bg-danger">缺勤</span><% } %>
+              </td>
+              <td>
+                <% if (!a.hour_status) { %><span class="badge bg-secondary">未申请</span>
+                <% } else if (a.hour_status === 'approved') { %><span class="badge bg-success"><%= a.hours %>h</span>
+                <% } else if (a.hour_status === 'pending') { %><span class="badge bg-warning text-dark">审核中</span>
+                <% } else { %><span class="badge bg-danger">已拒绝</span><% } %>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

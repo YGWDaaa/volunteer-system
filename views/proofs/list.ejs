@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-file-earmark-text"></i> 服务证明管理</h4>
+    <div class="d-flex gap-2">
+      <% if (currentUser.role === 'student') { %>
+      <a href="/proofs/export/my/all" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-download"></i> 导出我的证明</a>
+      <% } %>
+    </div>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>二维码</th>
+              <th>证明标题</th>
+              <th>活动</th>
+              <% if (currentUser.role !== 'student') { %><th>提交人</th><% } %>
+              <th>状态</th>
+              <th>提交时间</th>
+              <% if (currentUser.role !== 'student') { %><th>操作</th><% } %>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (proofs.length === 0) { %>
+            <tr><td colspan="<%= currentUser.role !== 'student' ? 7 : 5 %>" class="text-center text-muted">暂无证明记录</td></tr>
+            <% } %>
+            <% proofs.forEach(function(p) { %>
+            <tr>
+              <td class="text-center" style="width:70px;">
+                <a href="/proofs/verify/<%= p.id %>" target="_blank">
+                  <img src="/proofs/<%= p.id %>/qrcode" alt="QR" style="width:50px;height:50px;" class="border rounded">
+                </a>
+              </td>
+              <td><%= p.title %></td>
+              <td><%= p.activity_title %></td>
+              <% if (currentUser.role !== 'student') { %><td><%= p.user_name %></td><% } %>
+              <td>
+                <span class="badge <%= p.status === 'approved' ? 'bg-success' : p.status === 'pending' ? 'bg-warning text-dark' : 'bg-danger' %>">
+                  <%= p.status === 'approved' ? '已通过' : p.status === 'pending' ? '待审核' : '已拒绝' %>
+                </span>
+              </td>
+              <td><%= new Date(p.created_at).toLocaleString('zh-CN') %></td>
+              <% if (currentUser.role !== 'student' && p.status === 'pending') { %>
+              <td>
+                <form method="POST" action="/proofs/<%= p.id %>/review" class="d-inline">
+                  <input type="hidden" name="status" value="approved">
+                  <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> 通过</button>
+                </form>
+                <form method="POST" action="/proofs/<%= p.id %>/review" class="d-inline">
+                  <input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i> 拒绝</button>
+                </form>
+                <a href="/proofs/export/<%= p.id %>" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-download"></i> 导出</a>
+              </td>
+              <% } else if (currentUser.role !== 'student') { %>
+              <td>
+                <a href="/proofs/verify/<%= p.id %>" class="btn btn-sm btn-outline-info" target="_blank"><i class="bi bi-upc-scan"></i> 扫码验证</a>
+                <a href="/proofs/export/<%= p.id %>" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-download"></i> 导出</a>
+              </td>
+              <% } else { %>
+              <td><a href="/proofs/export/<%= p.id %>" class="btn btn-sm btn-outline-primary" target="_blank"><i class="bi bi-download"></i> 导出</a></td>
+              <% } %>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

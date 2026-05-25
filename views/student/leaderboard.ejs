@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-trophy"></i> 服务时长排行榜</h4>
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <form class="row g-2">
+        <div class="col-auto">
+          <select name="type" class="form-select" onchange="this.form.submit()">
+            <option value="">全部类型</option>
+            <% activityTypes.forEach(function(t) { %>
+            <option value="<%= t.type %>" <%= currentType === t.type ? 'selected' : '' %>>
+              <%= t.type === 'volunteer' ? '志愿服务' : t.type === 'practice' ? '社会实践' : '社会活动' %>
+            </option>
+            <% }); %>
+          </select>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>排名</th><th>姓名</th><th>学号</th><th>班级</th><th>活动次数</th><th>总时长(h)</th></tr>
+          </thead>
+          <tbody>
+            <% if (leaderboard.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>
+            <% } %>
+            <% leaderboard.forEach(function(u, index) { %>
+            <tr class="<%= index === 0 ? 'table-warning' : index === 1 ? 'table-light' : index === 2 ? '' : '' %>">
+              <td>
+                <% if (index === 0) { %><span class="badge bg-warning text-dark"><i class="bi bi-trophy-fill"></i> 1</span>
+                <% } else if (index === 1) { %><span class="badge bg-secondary"><i class="bi bi-trophy"></i> 2</span>
+                <% } else if (index === 2) { %><span class="badge" style="background-color:#cd7f32;"><i class="bi bi-trophy"></i> 3</span>
+                <% } else { %><%= index + 1 %><% } %>
+              </td>
+              <td><strong><%= u.name %></strong></td>
+              <td><%= u.student_id || '-' %></td>
+              <td><%= u.class || '-' %></td>
+              <td><%= u.activity_count %></td>
+              <td><strong><%= u.total_hours %></strong></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

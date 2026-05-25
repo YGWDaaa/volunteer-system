@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<body class="bg-light">
+<div class="container">
+  <div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+      <div class="text-center mb-4">
+        <h2 class="text-primary"><i class="bi bi-heart-pulse-fill"></i></h2>
+        <h4>Volunteer System</h4>
+      </div>
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="card-title text-center mb-4">用户登录</h5>
+          <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger"><%= error %></div>
+          <% } %>
+          <% if (typeof registered !== 'undefined' && registered) { %>
+          <div class="alert alert-success">注册成功，请登录</div>
+          <% } %>
+          <form method="POST" action="/auth/login">
+            <div class="mb-3">
+              <label class="form-label">用户名</label>
+              <input type="text" name="username" class="form-control" required placeholder="请输入用户名">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">密码</label>
+              <input type="password" name="password" class="form-control" required placeholder="请输入密码">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">登录</button>
+          </form>
+          <div class="text-center mt-3">
+            <small>还没有账号？<a href="/auth/register">立即注册</a></small>
+          </div>
+          <hr>
+          <div class="text-center">
+            <small class="text-muted">测试账号：admin/admin123（管理员）<br>teacher/teacher123（教师）<br>student/student123（学生）</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

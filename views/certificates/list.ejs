@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-award"></i> 我的证书</h4>
+  <div class="row">
+    <% if (certificates.length === 0) { %>
+    <div class="col-12">
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> 暂无证书。完成活动并通过服务时长认证后，可在活动详情页申请生成证书。
+      </div>
+    </div>
+    <% } %>
+    <% certificates.forEach(function(c) { %>
+    <div class="col-md-6 col-lg-4 mb-3">
+      <div class="card shadow-sm h-100 border-warning">
+        <div class="card-body text-center">
+          <i class="bi bi-award-fill text-warning" style="font-size: 3rem;"></i>
+          <h5 class="card-title mt-2"><%= c.activity_title %></h5>
+          <p class="text-muted small">
+            证书编号：<%= c.certificate_no %><br>
+            颁发时间：<%= new Date(c.issued_at).toLocaleDateString('zh-CN') %>
+          </p>
+          <a href="/certificates/<%= c.id %>" class="btn btn-outline-warning" target="_blank">
+            <i class="bi bi-eye"></i> 查看证书
+          </a>
+          <a href="/certificates/<%= c.id %>?print=1" class="btn btn-outline-primary" onclick="window.open('/certificates/<%= c.id %>','_blank').print();return false;">
+            <i class="bi bi-printer"></i> 打印
+          </a>
+        </div>
+      </div>
+    </div>
+    <% }); %>
+    <% if (currentUser.role !== 'student') { %>
+    <div class="col-12 mt-3">
+      <div class="card">
+        <div class="card-header"><h6 class="mb-0">全部已颁发证书</h6></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr><th>证书编号</th><th>学生</th><th>活动</th><th>颁发时间</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <% certificates.forEach(function(c) { %>
+                <tr>
+                  <td><small><%= c.certificate_no %></small></td>
+                  <td><%= c.user_name %></td>
+                  <td><%= c.activity_title %></td>
+                  <td><%= new Date(c.issued_at).toLocaleDateString('zh-CN') %></td>
+                  <td><a href="/certificates/<%= c.id %>" class="btn btn-sm btn-outline-warning" target="_blank">查看</a></td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

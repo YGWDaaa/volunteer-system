@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <h4><i class="bi bi-speedometer2"></i> 管理后台</h4>
+  <div class="row mb-4">
+    <div class="col-md-3 mb-2">
+      <div class="card shadow-sm bg-primary text-white text-center">
+        <div class="card-body"><h3><%= activityStats.total || 0 %></h3><small>总活动数</small></div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-2">
+      <div class="card shadow-sm bg-success text-white text-center">
+        <div class="card-body"><h3><%= activityStats.open_count || 0 %></h3><small>报名中</small></div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-2">
+      <div class="card shadow-sm bg-info text-white text-center">
+        <div class="card-body"><h3><%= userStats.total || 0 %></h3><small>总用户数</small></div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-2">
+      <div class="card shadow-sm bg-warning text-dark text-center">
+        <div class="card-body"><h3><%= hourStats.pending_review || 0 %></h3><small>待审核时长</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between">
+          <h6 class="mb-0"><i class="bi bi-calendar-event"></i> 最近活动</h6>
+          <a href="/activities" class="btn btn-sm btn-outline-primary">查看全部</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <% if (recentActivities.length === 0) { %>
+            <div class="list-group-item text-muted">暂无活动</div>
+            <% } %>
+            <% recentActivities.forEach(function(a) { %>
+            <a href="/activities/<%= a.id %>" class="list-group-item list-group-item-action d-flex justify-content-between">
+              <span><%= a.title %></span>
+              <span class="badge <%= a.status === 'open' ? 'bg-success' : 'bg-secondary' %>"><%= a.status %></span>
+            </a>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between">
+          <h6 class="mb-0"><i class="bi bi-clock"></i> 待审核时长</h6>
+          <a href="/hours/review" class="btn btn-sm btn-outline-primary">去审核</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <% if (pendingReviews.length === 0) { %>
+            <div class="list-group-item text-muted">暂无待审核项</div>
+            <% } %>
+            <% pendingReviews.forEach(function(h) { %>
+            <div class="list-group-item d-flex justify-content-between">
+              <span><%= h.user_name %> - <%= h.activity_title %></span>
+              <span class="text-muted"><%= h.hours %>h</span>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 mb-3">
+    <a href="/activities/create" class="btn btn-primary"><i class="bi bi-plus-circle"></i> 发布新活动</a>
+    <a href="/hours/review" class="btn btn-warning"><i class="bi bi-check2-all"></i> 审核服务时长</a>
+    <a href="/admin/users" class="btn btn-info"><i class="bi bi-people"></i> 用户管理</a>
+    <% if (currentUser.role === 'admin') { %>
+    <a href="/admin/statistics" class="btn btn-secondary"><i class="bi bi-bar-chart"></i> 统计分析</a>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

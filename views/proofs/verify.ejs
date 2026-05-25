@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <h4 class="text-success mb-3"><i class="bi bi-check2-circle"></i> 服务证明验证</h4>
+          <div class="mb-3">
+            <img src="/proofs/<%= proof.id %>/qrcode" alt="QR Code" style="width: 220px; height: 220px;" class="border p-2 rounded">
+          </div>
+          <p class="text-muted small">扫描此二维码可验证服务证明真伪</p>
+          <hr>
+          <div class="text-start">
+            <table class="table table-bordered">
+              <tr><th style="width:100px;">证明编号</th><td><%= proof.id %></td></tr>
+              <tr><th>证明标题</th><td><%= proof.title %></td></tr>
+              <tr><th>提交人</th><td><%= proof.user_name %></td></tr>
+              <tr><th>学号</th><td><%= proof.student_id || '-' %></td></tr>
+              <tr><th>班级</th><td><%= proof.class || '-' %></td></tr>
+              <tr><th>活动名称</th><td><%= proof.activity_title %></td></tr>
+              <tr><th>活动类型</th><td><%= proof.type === 'volunteer' ? '志愿服务' : proof.type === 'practice' ? '社会实践' : '社会活动' %></td></tr>
+              <tr><th>活动时间</th><td><%= new Date(proof.start_time).toLocaleString('zh-CN') %> ~ <%= new Date(proof.end_time).toLocaleString('zh-CN') %></td></tr>
+              <tr><th>状态</th>
+                <td>
+                  <span class="badge <%= proof.status === 'approved' ? 'bg-success' : proof.status === 'pending' ? 'bg-warning text-dark' : 'bg-danger' %>">
+                    <%= proof.status === 'approved' ? '已认证' : proof.status === 'pending' ? '待审核' : '已拒绝' %>
+                  </span>
+                </td>
+              </tr>
+              <% if (proof.description) { %>
+              <tr><th>描述</th><td><%= proof.description %></td></tr>
+              <% } %>
+              <tr><th>提交时间</th><td><%= new Date(proof.created_at).toLocaleString('zh-CN') %></td></tr>
+            </table>
+          </div>
+          <a href="javascript:window.print()" class="btn btn-outline-primary"><i class="bi bi-printer"></i> 打印证明</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

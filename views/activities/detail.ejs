@@ -1,0 +1,255 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/activities">活动列表</a></li>
+      <li class="breadcrumb-item active"><%= activity.title %></li>
+    </ol>
+  </nav>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h4><%= activity.title %></h4>
+            <span class="badge fs-6 <%= activity.status === 'open' ? 'bg-success' : activity.status === 'completed' ? 'bg-secondary' : activity.status === 'draft' ? 'bg-warning text-dark' : 'bg-danger' %>">
+              <%= activity.status === 'open' ? '报名中' : activity.status === 'completed' ? '已完成' : activity.status === 'draft' ? '草稿' : activity.status === 'closed' ? '已截止' : activity.status === 'cancelled' ? '已取消' : activity.status %>
+            </span>
+          </div>
+          <hr>
+          <div class="row text-muted small mb-3">
+            <div class="col-md-6"><i class="bi bi-tag"></i> <%= activity.type === 'volunteer' ? '志愿服务' : activity.type === 'practice' ? '社会实践' : '社会活动' %></div>
+            <div class="col-md-6"><i class="bi bi-geo-alt"></i> <%= activity.location || '未指定地点' %></div>
+            <div class="col-md-6 mt-1"><i class="bi bi-calendar3"></i> 开始：<%= new Date(activity.start_time).toLocaleString('zh-CN') %></div>
+            <div class="col-md-6 mt-1"><i class="bi bi-calendar-check"></i> 结束：<%= new Date(activity.end_time).toLocaleString('zh-CN') %></div>
+            <div class="col-md-6 mt-1"><i class="bi bi-people"></i> <%= activity.current_participants %><% if (activity.max_participants > 0) { %>/<%= activity.max_participants %><% } %> 人</div>
+            <div class="col-md-6 mt-1"><i class="bi bi-clock"></i> 认定学时：<%= activity.hours_per_session %> 小时</div>
+          </div>
+
+          <% if (activity.description) { %>
+          <h6>活动详情</h6>
+          <p style="white-space: pre-wrap;"><%= activity.description %></p>
+          <% } %>
+
+          <div class="d-flex gap-2 mt-3">
+            <% if (currentUser.role === 'student' && activity.status === 'open') { %>
+              <% if (!registration) { %>
+              <form method="POST" action="/registrations/<%= activity.id %>/apply" style="display:inline">
+                <button type="submit" class="btn btn-success" <%= (activity.max_participants > 0 && activity.current_participants >= activity.max_participants) ? 'disabled' : '' %>>
+                  <i class="bi bi-hand-thumbs-up"></i> 立即报名
+                </button>
+              </form>
+              <% } else if (registration.status !== 'cancelled') { %>
+                <span class="btn btn-outline-success disabled"><i class="bi bi-check-circle"></i> 已报名</span>
+                <form method="POST" action="/registrations/<%= activity.id %>/cancel" style="display:inline">
+                  <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('确定取消报名？')">取消报名</button>
+                </form>
+              <% } else { %>
+                <span class="btn btn-outline-secondary disabled">已取消报名</span>
+              <% } %>
+            <% } %>
+
+            <% if (currentUser.role !== 'student') { %>
+              <a href="/activities/<%= activity.id %>/edit" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> 编辑</a>
+              <a href="/proofs/export/activity/<%= activity.id %>" target="_blank" class="btn btn-outline-success"><i class="bi bi-download"></i> 导出证明</a>
+              <div class="dropdown d-inline">
+                <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">修改状态</button>
+                <ul class="dropdown-menu">
+                  <li><form method="POST" action="/activities/<%= activity.id %>/status"><input type="hidden" name="status" value="open"><button class="dropdown-item" type="submit">设为报名中</button></form></li>
+                  <li><form method="POST" action="/activities/<%= activity.id %>/status"><input type="hidden" name="status" value="closed"><button class="dropdown-item" type="submit">设为已截止</button></form></li>
+                  <li><form method="POST" action="/activities/<%= activity.id %>/status"><input type="hidden" name="status" value="completed"><button class="dropdown-item" type="submit">设为已完成</button></form></li>
+                  <li><form method="POST" action="/activities/<%= activity.id %>/status"><input type="hidden" name="status" value="cancelled"><button class="dropdown-item text-danger" type="submit">取消活动</button></form></li>
+                </ul>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-3">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-people"></i> 参与名单（<%= participants.length %>人）</h6></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>姓名</th>
+                  <th>学号</th>
+                  <th>班级</th>
+                  <th>签到状态</th>
+                  <% if (currentUser.role !== 'student') { %><th>操作</th><% } %>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (participants.length === 0) { %>
+                <tr><td colspan="5" class="text-center text-muted">暂无参与者</td></tr>
+                <% } %>
+                <% participants.forEach(function(p) { %>
+                <tr>
+                  <td><%= p.name %></td>
+                  <td><%= p.student_id || '-' %></td>
+                  <td><%= p.class || '-' %></td>
+                  <td>
+                    <% if (!p.checkin_status) { %>
+                    <span class="badge bg-secondary">未签到</span>
+                    <% } else if (p.checkin_status === 'normal') { %>
+                    <span class="badge bg-success">正常</span>
+                    <% } else if (p.checkin_status === 'late') { %>
+                    <span class="badge bg-warning text-dark">迟到</span>
+                    <% } else { %>
+                    <span class="badge bg-danger">缺勤</span>
+                    <% } %>
+                  </td>
+                  <% if (currentUser.role !== 'student') { %>
+                  <td>
+                    <form method="POST" action="/checkins/<%= activity.id %>/record" class="d-inline">
+                      <input type="hidden" name="user_id" value="<%= p.id %>">
+                      <select name="status" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                        <option value="normal" <%= p.checkin_status === 'normal' ? 'selected' : '' %>>正常</option>
+                        <option value="late" <%= p.checkin_status === 'late' ? 'selected' : '' %>>迟到</option>
+                        <option value="absent" <%= p.checkin_status === 'absent' ? 'selected' : '' %>>缺勤</option>
+                      </select>
+                    </form>
+                  </td>
+                  <% } %>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <% if (registration && registration.status === 'approved') { %>
+      <div class="card shadow-sm mb-3">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-check-circle text-success"></i> 我的参与</h6></div>
+        <div class="card-body">
+          <p>报名状态：<span class="badge bg-success">已通过</span></p>
+          <p>签到状态：
+            <% if (!checkIn) { %>
+            <span class="badge bg-secondary">未签到</span>
+            <% if (activity.status === 'open' || activity.status === 'completed') { %>
+            <form method="POST" action="/checkins/<%= activity.id %>" class="mt-2">
+              <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> 签到</button>
+            </form>
+            <% } %>
+            <% } else { %>
+            <span class="badge <%= checkIn.status === 'normal' ? 'bg-success' : checkIn.status === 'late' ? 'bg-warning text-dark' : 'bg-danger' %>">
+              <%= checkIn.status === 'normal' ? '已签到（正常）' : checkIn.status === 'late' ? '已签到（迟到）' : '缺勤' %>
+            </span>
+            <% } %>
+          </p>
+          <hr>
+          <h6>服务证明</h6>
+          <% if (myProofs.length > 0) { %>
+            <% myProofs.forEach(function(p) { %>
+            <div class="card mb-2">
+              <div class="card-body p-2 text-center">
+                <img src="/proofs/<%= p.id %>/qrcode" alt="证明二维码" style="width:120px;height:120px;" class="mb-1 border rounded">
+                <p class="small mb-1"><%= p.title %></p>
+                <span class="badge <%= p.status === 'approved' ? 'bg-success' : p.status === 'pending' ? 'bg-warning text-dark' : 'bg-danger' %>">
+                  <%= p.status === 'approved' ? '已认证' : p.status === 'pending' ? '待审核' : '已拒绝' %>
+                </span>
+                <% if (p.status === 'approved') { %>
+                <a href="/proofs/verify/<%= p.id %>" class="btn btn-sm btn-outline-primary d-block mt-1" target="_blank"><i class="bi bi-upc-scan"></i> 查看二维码</a>
+                <% } %>
+              </div>
+            </div>
+            <% }); %>
+          <% } else { %>
+          <form method="POST" action="/proofs/submit">
+            <input type="hidden" name="activity_id" value="<%= activity.id %>">
+            <div class="mb-2">
+              <input type="text" name="title" class="form-control form-control-sm" placeholder="证明标题" required>
+            </div>
+            <div class="mb-2">
+              <textarea name="description" class="form-control form-control-sm" rows="2" placeholder="证明描述（可选）"></textarea>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-success w-100"><i class="bi bi-upload"></i> 提交证明</button>
+          </form>
+          <% } %>
+          <hr>
+          <h6>申请服务时长</h6>
+          <form method="POST" action="/hours/submit">
+            <input type="hidden" name="activity_id" value="<%= activity.id %>">
+            <div class="mb-2">
+              <input type="number" name="hours" class="form-control form-control-sm" step="0.5" min="0" placeholder="申请时长（小时）" required>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-info w-100"><i class="bi bi-clock"></i> 提交时长申请</button>
+          </form>
+
+          <% if (!evaluated) { %>
+          <hr>
+          <h6>活动评价</h6>
+          <form method="POST" action="/evaluations/<%= activity.id %>">
+            <div class="mb-2">
+              <select name="rating" class="form-select form-select-sm" required>
+                <option value="">评分</option>
+                <option value="5">5 - 非常好</option>
+                <option value="4">4 - 好</option>
+                <option value="3">3 - 一般</option>
+                <option value="2">2 - 较差</option>
+                <option value="1">1 - 很差</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="评价内容（可选）"></textarea>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-warning w-100"><i class="bi bi-star"></i> 提交评价</button>
+          </form>
+          <% } %>
+
+          <% if (approvedHours) { %>
+          <hr>
+          <h6>服务证书</h6>
+          <% if (myCert) { %>
+          <a href="/certificates/<%= myCert.id %>" target="_blank" class="btn btn-sm btn-warning w-100"><i class="bi bi-award-fill"></i> 查看证书</a>
+          <% } else { %>
+          <form method="POST" action="/certificates/generate/<%= activity.id %>">
+            <button type="submit" class="btn btn-sm btn-warning w-100"><i class="bi bi-award"></i> 生成证书</button>
+          </form>
+          <% } %>
+          <% } %>
+        </div>
+      </div>
+      <% } %>
+
+      <div class="card shadow-sm mb-3">
+        <div class="card-header"><h6 class="mb-0"><i class="bi bi-person"></i> 组织者</h6></div>
+        <div class="card-body">
+          <p class="mb-1"><strong><%= activity.organizer_name %></strong></p>
+          <small class="text-muted">发布于 <%= new Date(activity.created_at).toLocaleString('zh-CN') %></small>
+        </div>
+      </div>
+
+      <% if (evaluations.length > 0) { %>
+      <div class="card shadow-sm">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center">
+          <small class="fw-bold"><i class="bi bi-star-fill text-warning"></i> 活动评价</small>
+          <small class="badge bg-warning text-dark"><%= Number(avgRating.avg_rating).toFixed(1) %>分/<%= avgRating.count %>条</small>
+        </div>
+        <div class="card-body p-2">
+          <% evaluations.slice(0, 5).forEach(function(e) { %>
+          <div class="border-bottom pb-1 mb-1">
+            <div class="d-flex justify-content-between">
+              <small class="fw-bold"><%= e.user_name %></small>
+              <small class="text-warning"><% for(let s=0; s<e.rating; s++) { %>★<% } %></small>
+            </div>
+            <% if (e.comment) { %><small class="text-muted d-block"><%= e.comment %></small><% } %>
+            <small class="text-muted" style="font-size:10px;"><%= new Date(e.created_at).toLocaleString('zh-CN') %></small>
+          </div>
+          <% }); %>
+          <% if (evaluations.length > 5) { %>
+          <small class="text-muted d-block text-center mt-1">还有 <%= evaluations.length - 5 %> 条评价</small>
+          <% } %>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

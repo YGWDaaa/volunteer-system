@@ -1,0 +1,5 @@
+node_modules/
+database/volunteer.db
+public/uploads/*
+server.log
+server.err
