@@ -17,7 +17,7 @@ router.get('/', requireAuth, (req, res) => {
       COUNT(DISTINCT CASE WHEN r.status='approved' THEN r.activity_id END) as approved_registrations
     FROM users u
     LEFT JOIN registrations r ON r.user_id = u.id
-    LEFT JOIN service_hours sh ON sh.user_id = u.id AND sh.status='approved'
+    LEFT JOIN service_hours sh ON sh.activity_id = r.activity_id AND sh.user_id = r.user_id AND sh.status='approved'
     WHERE u.id = ?
   `, [userId]);
 
